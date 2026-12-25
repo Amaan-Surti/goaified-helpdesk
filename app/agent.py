@@ -113,7 +113,7 @@ def build(me: dict, tools: list):
         if state["problems"]:
             history.append(HumanMessage("Automatic check, not the person: your last answer was not sent. "
                                         + " ".join(state["problems"]) + " Write the answer again."))
-        # The note is used once. Left in place, it made the model raise the same ticket twice.
+        # The note is used once. Left in place, it would tell the model to raise a ticket it had just raised.
         return {"messages": [await thinker.ainvoke([system, *history])], "problems": []}
 
     async def check_answer(state: State):

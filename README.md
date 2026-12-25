@@ -22,6 +22,9 @@ docker compose up --build
 Open http://localhost:8030, pick a person at the top right, and ask. The first build downloads about 1 GB of packages and
 speech models. After that it starts in a few seconds.
 
+To change a policy, edit a file in `policies/` and run `docker compose up --build` again. To reset the database, run
+`docker compose down -v` first. On Linux, Ollama must also listen outside localhost (`OLLAMA_HOST=0.0.0.0`).
+
 ## How it works
 
 ```mermaid
