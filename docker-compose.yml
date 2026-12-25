@@ -1,0 +1,62 @@
+# Start everything with: docker compose up --build
+# Only the web page is open to your computer, and only on this machine. The database and MCP server are not.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: helpdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-owner}
+      RAG_DB_PASSWORD: ${RAG_DB_PASSWORD:-local-demo-rag}
+      MCP_DB_PASSWORD: ${MCP_DB_PASSWORD:-local-demo-mcp}
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1: the first-run setup server only listens on a socket, so this waits for the real one.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d helpdesk"]
+      interval: 2s
+      retries: 60
+
+  mcp:
+    build: { context: ., target: mcp }
+    environment:
+      MCP_DATABASE_URL: postgresql://mcp_app:${MCP_DB_PASSWORD:-local-demo-mcp}@db:5432/helpdesk
+      APP_SECRET: ${APP_SECRET:-local-demo-secret-change-me}
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 9000), 2)"]
+      interval: 2s
+      retries: 30
+
+  app:
+    build: { context: ., target: app }
+    environment:
+      RAG_DATABASE_URL: postgresql://rag_app:${RAG_DB_PASSWORD:-local-demo-rag}@db:5432/helpdesk
+      MCP_URL: http://mcp:9000/mcp
+      APP_SECRET: ${APP_SECRET:-local-demo-secret-change-me}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8030:8030"
+    depends_on:
+      mcp: { condition: service_healthy }
+
+  # Run the tests with: docker compose run --rm tests
+  tests:
+    profiles: [test]
+    build: { context: ., target: app }
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+    environment:
+      RAG_DATABASE_URL: postgresql://rag_app:${RAG_DB_PASSWORD:-local-demo-rag}@db:5432/helpdesk
+      MCP_DATABASE_URL: postgresql://mcp_app:${MCP_DB_PASSWORD:-local-demo-mcp}@db:5432/helpdesk
+      MCP_URL: http://mcp:9000/mcp
+      APP_SECRET: ${APP_SECRET:-local-demo-secret-change-me}
+    depends_on:
+      mcp: { condition: service_healthy }
+
+volumes:
+  data:

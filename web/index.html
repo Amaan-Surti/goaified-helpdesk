@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewell helpdesk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f5d45'/><path d='M9 10h14M16 10v13' stroke='%23ffd84d' stroke-width='4' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Tidewell helpdesk</h1>
+    <p>HR and IT questions. The company, its people and its policies are made up.</p>
+  </div>
+  <label>Signed in as <select id="person"></select></label>
+</header>
+<main>
+  <section class="chat" aria-label="Conversation">
+    <div id="talk" role="log" aria-live="polite" tabindex="0" aria-label="Messages"></div>
+    <div class="dock">
+      <div id="tries" aria-label="Questions to try">
+        <button type="button">How many leave days do I have left?</button>
+        <button type="button">Can I carry annual leave over to next year?</button>
+        <button type="button">My laptop was stolen. What should I do?</button>
+        <button type="button">Raise a ticket: my VPN keeps dropping.</button>
+      </div>
+      <form id="form">
+        <button type="button" id="mic" aria-label="Speak your question">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <label for="text" class="hidden">Your question</label>
+        <input id="text" autocomplete="off" maxlength="1000" placeholder="Ask about leave, expenses, equipment or access">
+        <button type="submit" id="send">Ask</button>
+      </form>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+  <aside aria-label="How the last answer was made">
+    <h2>How this answer was made</h2>
+    <ol id="steps"></ol>
+    <p id="nosteps">Ask something, and each check and lookup appears here.</p>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
