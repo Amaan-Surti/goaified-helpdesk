@@ -108,6 +108,9 @@ def redact(text: str) -> str:
 
 NOT_COVERED = "I couldn't find that in our policies"
 _CITATION = re.compile(r"\s?\[S(\d+)\]")
+_DONE = r"(?:raised|created|opened|logged|submitted|filed)"
+_TICKET_CLAIM = re.compile(rf"\b{_DONE}\b[^.?!]{{0,60}}\bticket|\bticket\b[^.?!]{{0,60}}\b{_DONE}\b", re.I)
+_REAL_TICKET = re.compile(r'"ticket":\s*"T-\d+"')      # how the MCP server reports one
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
@@ -139,6 +142,8 @@ def problems_in(answer: str, known_text: str, known_sources: set[int], found_pol
     if found_policy and not cited and not says_not_covered:
         problems.append(f"Cite the policy passage you used, like [S3]. If no passage answers the question, say "
                         f"\"{NOT_COVERED}\" and offer to raise a ticket.")
+    if _TICKET_CLAIM.search(answer) and not _REAL_TICKET.search(known_text):
+        problems.append("You said a ticket was raised, but no ticket exists. Call create_ticket now, then give its number.")
     invented = numbers_in(answer) - numbers_in(known_text)
     if invented:
         listed = ", ".join(f"{n:g}" for n in sorted(invented))

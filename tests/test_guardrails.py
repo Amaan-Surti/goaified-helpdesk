@@ -104,3 +104,14 @@ def test_bad_answers_are_sent_back():
     assert "Cite" in check("You can carry over 8 days.")[0]                      # no source
     assert "looking anything up" in check("word " * 50, found_policy=False, tools_used=set())[0]
     assert "without searching" in check("I couldn't find that in our policies.", found_policy=False, tools_used=set())[0]
+
+
+@pytest.mark.parametrize("answer", ["I have raised an IT ticket for your VPN issue.", "Your ticket has been created."])
+def test_a_ticket_that_does_not_exist_cannot_be_claimed(answer):
+    facts = dict(found_policy=False, tools_used=set())
+    assert "no ticket exists" in check(answer, **facts)[0]
+    assert check(answer, **facts, known_text='{"ticket": "T-1009", "status": "open"}') == []
+
+
+def test_offering_a_ticket_is_fine():
+    assert check("Would you like me to raise a ticket?", found_policy=False, tools_used=set()) == []

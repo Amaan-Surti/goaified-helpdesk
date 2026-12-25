@@ -68,11 +68,12 @@ def get_leave_balance(ctx: Context, employee_id: str = "") -> dict:
 
 @mcp.tool()
 def get_devices(ctx: Context, employee_id: str = "") -> dict:
-    """Laptops and other equipment given to an employee, with issue and warranty dates.
+    """Laptops and other equipment given to an employee, with age, issue date and warranty.
     Leave employee_id empty for the signed-in person. Give an ID like E102 only when asked about someone else."""
     return read_records(ctx, employee_id, """
         SELECT asset_tag, kind, model, issued_on::text, warranty_until::text,
-               warranty_until >= current_date AS in_warranty
+               warranty_until >= current_date AS in_warranty,
+               round((current_date - issued_on) / 365.25, 1)::float AS age_in_years
         FROM devices WHERE employee_id = %s ORDER BY issued_on""")
 
 

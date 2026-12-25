@@ -72,6 +72,15 @@ def test_a_made_up_source_on_employee_data_is_dropped(ask):
     assert reply["answer"] == "No, it ended on 18 June 2026." and not reply["rewritten"]
 
 
+def test_a_ticket_claimed_but_never_raised_is_sent_back(ask):
+    """Found with the local model: "I have raised a ticket", with no tool call behind it."""
+    reply, thinker = ask("Raise a ticket, my VPN drops", AIMessage("I have raised a ticket for your VPN."),
+                         use("create_ticket", category="IT", title="Automatic test ticket", description="From the tests."),
+                         lambda seen: AIMessage("Done, it is " + re.search(r"T-\d+", seen[-1].text)[0] + "."))
+    assert "no ticket exists" in thinker.seen[1][-1].text
+    assert re.fullmatch(r"Done, it is T-\d+\.", reply["answer"])
+
+
 def test_personal_details_are_hidden_in_the_answer(ask):
     reply, _ = ask("Who do I call?", AIMessage("Call Priya on 9800000105."), AIMessage("Write to priya@tidewell.example."))
     assert reply["answer"] == "Write to [email hidden]."
