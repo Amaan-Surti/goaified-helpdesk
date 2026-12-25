@@ -107,7 +107,7 @@ def test_the_model_cannot_choose_who_is_asking(ask):
     reply, thinker = ask("How many leave days does E101 have?", use("get_leave_balance", employee_id="E101"),
                          AIMessage("I'm not allowed to show that."))
     assert "Not allowed" in thinker.seen[-1][-1].text
-    assert "employee_id" in reply["tools"][0]["input"]
+    assert reply["tools"] == [{"name": "get_leave_balance", "input": {"employee_id": "E101"}, "refused": True}]
 
 
 def test_a_model_that_never_stops_is_stopped(ask):

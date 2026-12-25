@@ -163,7 +163,9 @@ async def answer(question: str, me: dict, thread: str) -> dict:
     for number, source in enumerate(guardrails.cited_in(text), 1):
         text = text.replace(f"[S{source}]", f"[{number}]")
         sources.append({"number": number, **{k: passages[source][k] for k in ("document", "section", "text")}})
-    calls = [{"name": c["name"], "input": c["args"]} for m in this_turn(state["messages"]) if isinstance(m, AIMessage)
-             for c in m.tool_calls]
+    turn = this_turn(state["messages"])
+    refused = {m.tool_call_id for m in turn if isinstance(m, ToolMessage) and '"error": "Not allowed' in m.text}
+    calls = [{"name": c["name"], "input": c["args"], "refused": c["id"] in refused}
+             for m in turn if isinstance(m, AIMessage) for c in m.tool_calls]
     return {"answer": text, "blocked": None, "checked_by": state["checked_by"], "tools": calls, "sources": sources,
             "rewritten": state["tries"] > 0}

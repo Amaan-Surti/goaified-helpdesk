@@ -65,6 +65,7 @@ function showSteps(reply) {
     for (const t of reply.tools) {
       const place = t.name === "search_policies" ? "Policy search (pgvector)" : "MCP tool, as the signed-in person";
       steps.push([place, make("code", "", `${t.name}(${Object.entries(t.input).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")})`)]);
+      if (t.refused) steps.push(["Refused by the database", "The signed-in person may not see that record.", "stop"]);
     }
     steps.push([reply.rewritten ? "Answer check: sent back once" : "Answer check passed",
                 "Figures and sources compared with what the tools returned. Personal details hidden."]);

@@ -16,8 +16,8 @@ button:disabled, input:disabled { cursor: default; opacity: .55; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 2rem; padding: .875rem 1.75rem; background: var(--green); color: #fff; }
 h1 { font-size: 1.25rem; font-weight: 650; }
 header p { font-size: .9rem; color: #cfe3d8; }
-header label { font-size: .9rem; color: #cfe3d8; }
-select { margin-left: .5rem; padding: .45rem .7rem; border: 0; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 600; }
+header label { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; font-size: .9rem; color: #cfe3d8; }
+select { padding: .45rem .7rem; border: 0; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 600; }
 
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 24rem; }
 .chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
